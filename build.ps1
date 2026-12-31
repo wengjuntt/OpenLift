@@ -1,8 +1,8 @@
-param([switch]$Test)
+param([switch]$Test,[switch]$Release)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $null = New-Item -Type Directory -Force build
-$dest = if ($Test) { 'build\lift-test' } else { 'OpenLift' }
+$dest = if ($Test) { 'build\lift-test' } elseif ($Release) { 'build\package\OpenLift' } else { 'OpenLift' }
 $assets = "$dest\reader"
 $null = New-Item -Type Directory -Force $assets,"$assets\fonts","$dest\licenses"
 if (!(Test-Path node_modules\esbuild)) {
@@ -75,12 +75,12 @@ $master.Dispose()
 $source.Dispose()
 
 $flags = @("/target:winexe", "/nologo", "/optimize+", "/platform:x64", "/win32manifest:src\app.manifest","/win32icon:build\openlift.ico","/out:$dest\OpenLift.exe",
-    "/reference:Microsoft.VisualBasic.dll","/reference:System.Web.Extensions.dll","/reference:$dest\Microsoft.Web.WebView2.Core.dll","/reference:$dest\Microsoft.Web.WebView2.WinForms.dll")
+    "/resource:release\public.json,OpenLift.public.json","/reference:System.Net.Http.dll","/reference:Microsoft.VisualBasic.dll","/reference:System.Web.Extensions.dll","/reference:$dest\Microsoft.Web.WebView2.Core.dll","/reference:$dest\Microsoft.Web.WebView2.WinForms.dll")
 if ($Test) {
     $flags += '/define:TEST'
     Copy-Item tests\check.js,node_modules\jsqr\dist\jsQR.js $assets
     (Get-Content "$assets\index.html" -Raw).Replace('</body>','<script src="jsQR.js"></script><script src="check.js"></script></body>') | Set-Content "$assets\index.html" -Encoding utf8
 }
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @flags src\Viewer.cs
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @flags src\Viewer.cs src\Updates.cs
 if ($LASTEXITCODE) { throw 'compile failed' }
 Write-Output "Built $dest\OpenLift.exe"

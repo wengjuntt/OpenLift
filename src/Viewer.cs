@@ -13,12 +13,12 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.VisualBasic.ApplicationServices;
 
 [assembly: System.Reflection.AssemblyProduct("OpenLift")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.2")]
-[assembly: System.Reflection.AssemblyTitle("OpenLift 升阅  v1.0.2")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.3")]
+[assembly: System.Reflection.AssemblyTitle("OpenLift 升阅  v1.0.3")]
 #if TEST
-[assembly: System.Reflection.AssemblyVersion("91.0.2.0")]
+[assembly: System.Reflection.AssemblyVersion("91.0.3.0")]
 #else
-[assembly: System.Reflection.AssemblyVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.3.0")]
 #endif
 
 sealed class ReaderApp : WindowsFormsApplicationBase {
@@ -37,6 +37,9 @@ sealed class ReaderApp : WindowsFormsApplicationBase {
     }
     [STAThread]
     static void Main(string[] args) {
+#if !TEST
+        if(Updates.TryRedirect(args))return;
+#endif
         Application.SetCompatibleTextRenderingDefault(false);
         var files=new List<string>();
         foreach(string path in args) {
@@ -64,6 +67,7 @@ sealed class Viewer : Form {
     DateTime modified;
     readonly Timer watch = new Timer { Interval = 1500 };
     bool saving;
+    readonly Updates updates;
 
     internal void MoreFiles(string[] files) {
         if(!ready) pending.AddRange(files);
@@ -71,8 +75,9 @@ sealed class Viewer : Form {
     }
 
     internal Viewer(string[] files) {
+        updates=new Updates(Send);
         pending.AddRange(files);
-        Text = "OpenLift 升阅  v1.0.2";
+        Text = "OpenLift 升阅  v1.0.3";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleDimensions = new SizeF(96, 96);
@@ -358,13 +363,13 @@ sealed class Viewer : Form {
                     case "folder": PickFolder(); break;
                     case "browse": ListFolder(msg["path"]); break;
                     case "theme": SetTheme(msg["mode"]=="dark"); break;
-                    case "home": watch.Stop();active=null;Text="OpenLift 升阅  v1.0.2";break;
+                    case "home": watch.Stop();active=null;Text="OpenLift 升阅  v1.0.3";break;
                     case "drop": foreach(var file in dropped) ReadDocument(file); break;
                     case "recent": ReadDocument(msg["path"]); break;
                     case "reload": if(active!=null) ReadDocument(active,true); break;
                     case "active":
                         active=opened.Contains(msg["path"])?msg["path"]:null;
-                        Text="OpenLift 升阅  v1.0.2   —   "+msg["name"];
+                        Text="OpenLift 升阅  v1.0.3   —   "+msg["name"];
                         watch.Stop();
                         if(active!=null) {
                             modified=new DateTime(long.Parse(msg["stamp"]),DateTimeKind.Utc);
@@ -381,6 +386,10 @@ sealed class Viewer : Form {
                             Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});
                         break;
                     case "exit": exitAllowed=true; Close(); break;
+                    case "checkUpdate": await updates.Check();break;
+                    case "installUpdate":
+                        if(!saving&&updates.Install()){exitAllowed=true;Close();}
+                        break;
                     case "checkVersion": CheckLocal(); break;
                     case "save": case "saveAs": SaveText(msg); break;
                     case "pdf": case "docx": case "txt": await Export(msg); break;
