@@ -7,11 +7,24 @@ const icons={FolderOpen,ListTree,History,BookOpen,Settings2,Plus,PanelLeft,CodeX
 const icon=name=>createElement(icons[name]).outerHTML
 const $=s=>document.querySelector(s)
 const page=$('#page'),article=$('article'),nav=$('nav'),tabs=$('#tabs'),find=$('#find'),field=$('#find input')
-const bridge=window.chrome.webview
+const mac=!!window.webkit?.messageHandlers?.openlift
+const pathKey=p=>mac?p:p.toLowerCase()
+const bridge=mac?new EventTarget():window.chrome.webview
+if(mac){
+  document.documentElement.classList.add('mac')
+  bridge.postMessage=msg=>window.webkit.messageHandlers.openlift.postMessage(msg)
+  window.openLiftReceive=data=>bridge.dispatchEvent(new MessageEvent('message',{data}))
+  $('#localVersion').hidden=true
+  $('#font option[value="sans"]').textContent='苹方'
+  for(const el of document.querySelectorAll('kbd,[title]')){
+    if(el.tagName==='KBD')el.textContent=el.textContent.replaceAll('Ctrl','⌘')
+    else el.title=el.title.replaceAll('Ctrl','⌘')
+  }
+}
 const send=(type,data={})=>bridge.postMessage({type,...data})
 const read=(key,fallback)=>JSON.parse(localStorage.getItem(key)||'null')??fallback
 const save=(key,v)=>localStorage.setItem(key,JSON.stringify(v))
-const defaults={palette:'dark',font:'sans',spacing:'1.85',stretch:false,remember:true,zoom:100,side:true,numbers:true,sync:true,initial:'preview'}
+const defaults={autoUpdate:true,palette:'dark',font:'sans',spacing:'1.85',stretch:false,remember:true,zoom:100,side:true,numbers:true,sync:true,initial:'preview'}
 let prefs={...defaults,...read('prefs',{})},recent=read('recent',[])
 const system=matchMedia('(prefers-color-scheme:dark)'),narrow=matchMedia('(max-width:830px)')
 const freshGuide=()=>({guide:true,path:'',name:'使用指南',markdown:true,text:guideText,original:guideText,view:'preview',encoding:'UTF-8',ext:'md'})
@@ -299,7 +312,7 @@ function saveFile(as=false,file=doc){
   })
 }
 function addRecent(file){
-  recent=[{name:file.name,path:file.path,openedAt:Date.now(),pos:file.pos||0},...recent.filter(r=>r.path.toLowerCase()!==file.path.toLowerCase())].slice(0,30)
+  recent=[{name:file.name,path:file.path,openedAt:Date.now(),pos:file.pos||0},...recent.filter(r=>pathKey(r.path)!==pathKey(file.path))].slice(0,30)
   save('recent',recent)
 }
 async function mayClose(file){
@@ -313,14 +326,14 @@ async function mayClose(file){
   return answer==='discard'||(answer==='save'&&await saveFile(false,file)&&!file.dirty)
 }
 $('#unsaved').onclick=e=>{if(e.target.value)$('#unsaved').close(e.target.value)}
-async function quit(){
+async function quit(install=false){
   if(closing||saving||exporting||$('#unsaved').open)return
   closing=true
   try{
     remember()
     if($('#settings').open)$('#settings').close()
     for(const file of docs)if(!await mayClose(file))return
-    send('exit')
+    send(install?'installUpdate':'exit')
   }finally{closing=false}
 }
 async function exportAs(type){
@@ -361,7 +374,7 @@ bridge.addEventListener('message',({data:d})=>{
   if(d.type==='folder'){folder=d;drawLibrary();return}
   if(d.type==='file'){
     remember()
-    let file=docs.find(f=>f.path.toLowerCase()===d.path.toLowerCase())
+    let file=docs.find(f=>pathKey(f.path)===pathKey(d.path))
     const old=recent.find(r=>r.path===d.path)
     if(d.refresh&&!file)return
     if(file?.dirty){
@@ -398,6 +411,8 @@ bridge.addEventListener('message',({data:d})=>{
     if(exportNotice){toast(exportNotice);exportNotice=null}
   }
   else if(d.type==='requestClose'){quit()}
+  else if(d.type==='update')showUpdateState(d)
+  else if(d.type==='about')openAbout()
   else if(d.type==='version')$('#versionInfo').textContent=d.message
   else if(d.type==='paste')writer.paste(d.text)
   else if(d.type==='image'){
@@ -410,14 +425,15 @@ function highlight(index){
   if(!ranges.length)return
   current=(index+ranges.length)%ranges.length
   const r=ranges[current]
-  CSS.highlights.set('current',new Highlight(r))
+  if(CSS.highlights&&window.Highlight)CSS.highlights.set('current',new Highlight(r))
+  else window.getSelection().setBaseAndExtent(r.startContainer,r.startOffset,r.endContainer,r.endOffset)
   $('#find small').textContent=(current+1)+' / '+ranges.length
   const rect=r.getBoundingClientRect(),box=page.getBoundingClientRect()
   if(rect.top<box.top+60||rect.bottom>box.bottom)page.scrollTop+=rect.top-box.top-page.clientHeight*.38
   const pre=r.startContainer.parentElement.closest('pre')
   if(pre)pre.scrollLeft+=rect.left-pre.getBoundingClientRect().left-45
 }
-function clearSearch(){ranges=[];current=-1;CSS.highlights.clear();$('#find small').textContent=''}
+function clearSearch(){ranges=[];current=-1;CSS.highlights?.clear();$('#find small').textContent=''}
 function hideFind(){find.hidden=true;clearSearch()}
 field.oninput=()=>{
   clearSearch()
@@ -449,7 +465,7 @@ field.oninput=()=>{
     text+=node.data
   }
   matchBlock()
-  CSS.highlights.set('hits',new Highlight(...ranges))
+  if(CSS.highlights&&window.Highlight)CSS.highlights.set('hits',new Highlight(...ranges))
   if(!ranges.length)$('#find small').textContent='无结果'
   else highlight(0)
 }
@@ -520,7 +536,32 @@ divider.onpointermove=e=>{
   $('#panes').style.setProperty('--ratio',Math.min(75,Math.max(25,(e.clientX-r.left)/r.width*100))+'%')
 }
 divider.ondblclick=()=>$('#panes').style.removeProperty('--ratio')
+let updateState='idle'
+function openAbout(){
+  if(!$('#settings').open)$('#settings').showModal()
+  section('about')
+  $('.options').scrollTop=0
+}
+function showUpdateState({state,message}){
+  updateState=state
+  $('#updateButton').disabled=['checking','downloading'].includes(state)
+  $('#updateButton span').textContent=state==='ready'?'重启并更新':'检查更新'
+  $('#updateBadge').hidden=state!=='ready'
+  $('#updateState').textContent=message
+  if(state==='error'&&!$('#settings').open&&$('#restart').returnValue==='restart'){
+    $('#restart').returnValue=''
+    openAbout()
+  }
+}
+function checkUpdates(){
+  if(!['checking','downloading','ready'].includes(updateState))send('checkUpdate')
+}
+$('#restart').onclick=e=>{if(e.target.value)$('#restart').close(e.target.value)}
+$('#restart').onclose=()=>{if($('#restart').returnValue==='restart')quit(true)}
 const actions={
+  releases:()=>send('browser',{url:'https://github.com/wengjuntt/OpenLift/releases/latest'}),
+  showUpdate:openAbout,
+  update:()=>{if(updateState==='ready')$('#restart').showModal();else checkUpdates()},
   home:showHome,resume:()=>select(doc,true),folder:()=>send('folder'),
   backRecent:()=>{folder=null;drawLibrary()},
   open:()=>send('open'),new:newFile,save:()=>saveFile(),saveAs:()=>saveFile(true),
@@ -561,18 +602,20 @@ document.addEventListener('click',e=>{
 })
 $('#settings').onchange=({target:el})=>{
   prefs[el.id]=el.type==='checkbox'?el.checked:el.value
+  if(el.id==='autoUpdate'&&el.checked)checkUpdates()
   if(!prefs.remember){recent.forEach(r=>r.pos=0);save('recent',recent)}
   apply()
 }
 window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.isComposing)return
   let a,key=e.key.toLowerCase()
+  const mod=mac?e.metaKey:e.ctrlKey
   if(atHome()){
-    if(e.ctrlKey&&(key==='n'||key==='o')){e.preventDefault();if(key==='n')newFile();else send('open')}
+    if(mod&&(key==='n'||key==='o')){e.preventDefault();if(key==='n')newFile();else send('open')}
     if(key==='escape'&&doc)select(doc,true)
     return
   }
-  if(e.ctrlKey&&!e.altKey){
+  if((mod||(mac&&e.ctrlKey&&key==='tab'))&&!e.altKey){
     if(!e.shiftKey&&doc.view!=='preview'&&['b','i','u','k'].includes(key)){
       e.preventDefault();writer.format(({b:15,i:16,u:18,k:20})[key]);return
     }
@@ -592,7 +635,7 @@ window.ondragleave=e=>{if(!e.relatedTarget)$('#drop').hidden=true}
 window.ondrop=e=>{
   e.preventDefault();$('#drop').hidden=true
   const files=Array.from(e.dataTransfer.files)
-  if(files.length)bridge.postMessageWithAdditionalObjects({type:'drop'},files)
+  if(files.length&&!mac)bridge.postMessageWithAdditionalObjects({type:'drop'},files)
 }
 function updateSide(){document.body.classList.toggle('closed',narrow.matches||!prefs.side)}
 narrow.onchange=updateSide
@@ -601,3 +644,5 @@ updateSide()
 apply()
 showHome()
 send('ready')
+setTimeout(()=>{if(prefs.autoUpdate)checkUpdates()},3500)
+setInterval(()=>{if(prefs.autoUpdate)checkUpdates()},24*60*60*1000)

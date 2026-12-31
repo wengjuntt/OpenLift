@@ -66,3 +66,12 @@ body.home #workspace,body.home #topbar,body:not(.home) #welcome{display:none}
 }
 @media(max-height:550px){#library{max-height:calc(100vh - 100px)}.homeFoot{bottom:5px}}
 @media print{#welcome{display:none!important}}
+.mac{--sans:"PingFang SC",-apple-system,sans-serif;--mono:Menlo,monospace;--serif:"Songti SC",serif}
+.mac .start h1,.mac .start h1 span{font-family:-apple-system,"PingFang SC",sans-serif}
+.mac .brand img,.mac .aboutTitle img{border-radius:19%}
+#updateBadge{position:fixed;right:22px;bottom:41px;background:var(--select);color:var(--accent);box-shadow:var(--shadow);z-index:6;font-size:13px;padding:0 13px}
+#about .autoUpdate{border:none;height:46px}
+#about #updateState{min-height:22px;color:var(--accent)}
+#restart{padding:24px;width:395px}#restart h3{margin:0}#restart p{line-height:1.75;color:var(--sub)}
+#restart div{display:flex;justify-content:flex-end;gap:12px}#restart button{padding:0 15px}
+@media print{#updateBadge{display:none!important}}

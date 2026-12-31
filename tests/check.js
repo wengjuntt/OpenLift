@@ -9,7 +9,7 @@
   try{
     check('welcomeOnStart',document.body.classList.contains('home')&&$('#welcome').clientWidth>0&&$('#workspace').clientWidth===0)
     check('welcomeBrand',$('.start h1').textContent==='OpenLift 升阅'&&getComputedStyle($('.start h1')).fontWeight>=800)
-    check('version',$('.start small').textContent==='v1.0.2'&&$('.brand small').textContent==='v1.0.2')
+    check('version',$('.start small').textContent==='v1.0.3'&&$('.brand small').textContent==='v1.0.3')
     check('authorIcons',[...document.querySelectorAll('.social')].every(w=>w.children.length===2&&!w.textContent.trim()))
     await waitFor(()=>$('#tabs .on')?.title.endsWith('sample.md'))
     results.title=$('#tabs .on')?.title

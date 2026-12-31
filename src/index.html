@@ -15,7 +15,7 @@
   <div class="landing">
     <div class="start">
       <h1>OpenLift <span>升阅</span></h1>
-      <div class="release"><small>v1.0.2</small><div class="social">
+      <div class="release"><small>v1.0.3</small><div class="social">
           <button data-act="douyin" aria-label="作者的抖音" title="打开作者的抖音主页"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a6 6 0 0 0 5 5v4a10 10 0 0 1-5-2v7a7 7 0 1 1-8-7v4a3.2 3.2 0 1 0 4 3V2Z"/></svg></button>
           <button data-act="bili" aria-label="作者的哔哩哔哩" title="打开作者的哔哩哔哩主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 2 4 4m8-4-4 4M8 12v3m8-3v3"/><rect x="2" y="6" width="20" height="15" rx="4"/></svg></button>
         </div></div>
@@ -34,7 +34,7 @@
   <div class="homeFoot"><button data-act="settings"><i data-i="Settings"></i>设置</button><button data-act="guide" title="使用指南"><i data-i="BookOpen"></i>使用指南</button></div>
 </div>
 <div id="topbar">
-  <div class="brand"><button data-act="home" title="返回欢迎页"><img src="openlift.png">OpenLift 升阅</button><small>v1.0.2</small><div class="social">
+  <div class="brand"><button data-act="home" title="返回欢迎页"><img src="openlift.png">OpenLift 升阅</button><small>v1.0.3</small><div class="social">
           <button data-act="douyin" aria-label="作者的抖音" title="打开作者的抖音主页"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a6 6 0 0 0 5 5v4a10 10 0 0 1-5-2v7a7 7 0 1 1-8-7v4a3.2 3.2 0 1 0 4 3V2Z"/></svg></button>
           <button data-act="bili" aria-label="作者的哔哩哔哩" title="打开作者的哔哩哔哩主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 2 4 4m8-4-4 4M8 12v3m8-3v3"/><rect x="2" y="6" width="20" height="15" rx="4"/></svg></button>
         </div></div>
@@ -114,21 +114,28 @@
         <div class="payLabel"><b>支</b> 支付宝扫一扫</div>
       </section>
       <section id="about" hidden>
-        <div class="aboutTitle"><img src="openlift.png"><div><strong>OpenLift 升阅</strong><div class="release"><span>版本 1.0.2</span><div class="social">
+        <div class="aboutTitle"><img src="openlift.png"><div><strong>OpenLift 升阅</strong><div class="release"><span>版本 1.0.3</span><div class="social">
           <button data-act="douyin" aria-label="作者的抖音" title="打开作者的抖音主页"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a6 6 0 0 0 5 5v4a10 10 0 0 1-5-2v7a7 7 0 1 1-8-7v4a3.2 3.2 0 1 0 4 3V2Z"/></svg></button>
           <button data-act="bili" aria-label="作者的哔哩哔哩" title="打开作者的哔哩哔哩主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 2 4 4m8-4-4 4M8 12v3m8-3v3"/><rect x="2" y="6" width="20" height="15" rx="4"/></svg></button>
         </div></div></div></div>
-        <h4>版本更新</h4>
+        <label class="autoUpdate">自动检查并下载更新<input type="checkbox" id="autoUpdate"></label>
+        <button data-act="update" id="updateButton"><i data-i="RefreshCw"></i><span>检查更新</span></button>
+        <button data-act="releases">版本下载页</button>
+        <p id="updateState" role="status">有新版本时会自动下载，重启前会先询问。</p>
+        <h4>版本记录</h4>
+        <p>v1.0.3　新增 macOS 通用版和自动更新，支持校验更新包后重启。</p>
         <p>v1.0.2　新增欢迎页和文件夹浏览，优化图标、字体与赞助页。</p>
         <p>v1.0.1　新增 Markdown 编辑、右键格式菜单、分屏预览和 Word、TXT 导出。</p>
         <p>v1.0.0　支持本地阅读、目录、查找和 PDF 导出。</p>
-        <button data-act="version"><i data-i="RefreshCw"></i>检查本地版本</button>
-        <p id="versionInfo">选择已下载的 OpenLift.exe，与当前版本比较。</p>
+        <button id="localVersion" data-act="version"><i data-i="RefreshCw"></i>检查本地版本</button>
+        <p id="versionInfo"></p>
       </section>
     </div>
   </div>
 </dialog>
 <dialog id="unsaved"><h3>保存更改？</h3><p></p><div><button value="cancel">取消</button><button value="discard">不保存</button><button class="primary" value="save">保存</button></div></dialog>
+<button id="updateBadge" data-act="showUpdate" hidden><i data-i="FileDown"></i>新版已就绪</button>
+<dialog id="restart"><h3>重启并更新 OpenLift？</h3><p>未保存的文档会先询问是否保存。重启后可从最近记录重新打开文件。</p><div><button value="cancel">稍后</button><button value="restart" class="primary">重启并更新</button></div></dialog>
 <div id="formatMenu" class="popup" hidden></div>
 <div id="drop" hidden><i data-i="FolderOpen"></i>松开以打开文档</div>
 <div id="toast" hidden></div>
