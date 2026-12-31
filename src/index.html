@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="katex.min.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="lift.css">
+<link rel="stylesheet" href="home.css">
+<title>OpenLift 升阅</title>
+</head>
+<body class="home">
+<div id="welcome">
+  <div class="landing">
+    <div class="start">
+      <h1>OpenLift <span>升阅</span></h1>
+      <div class="release"><small>v1.0.2</small><div class="social">
+          <button data-act="douyin" aria-label="作者的抖音" title="打开作者的抖音主页"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a6 6 0 0 0 5 5v4a10 10 0 0 1-5-2v7a7 7 0 1 1-8-7v4a3.2 3.2 0 1 0 4 3V2Z"/></svg></button>
+          <button data-act="bili" aria-label="作者的哔哩哔哩" title="打开作者的哔哩哔哩主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 2 4 4m8-4-4 4M8 12v3m8-3v3"/><rect x="2" y="6" width="20" height="15" rx="4"/></svg></button>
+        </div></div>
+      <div class="startActions">
+        <button data-act="new"><i data-i="FilePlus2"></i>新建文件</button>
+        <button data-act="open"><i data-i="FolderOpen"></i>打开文件</button>
+        <button data-act="folder"><i data-i="FolderTree"></i>打开文件夹</button>
+      </div>
+      <button data-act="resume" id="resume" hidden><i data-i="ArrowLeft"></i><span></span></button>
+    </div>
+    <div id="library">
+      <div class="libTitle"><span id="libLabel">最近打开</span><button data-act="clear" id="clearList">清空</button><button data-act="backRecent" id="backRecent" hidden>最近打开</button></div>
+      <div id="libList"></div>
+    </div>
+  </div>
+  <div class="homeFoot"><button data-act="settings"><i data-i="Settings"></i>设置</button><button data-act="guide" title="使用指南"><i data-i="BookOpen"></i>使用指南</button></div>
+</div>
+<div id="topbar">
+  <div class="brand"><button data-act="home" title="返回欢迎页"><img src="openlift.png">OpenLift 升阅</button><small>v1.0.2</small><div class="social">
+          <button data-act="douyin" aria-label="作者的抖音" title="打开作者的抖音主页"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a6 6 0 0 0 5 5v4a10 10 0 0 1-5-2v7a7 7 0 1 1-8-7v4a3.2 3.2 0 1 0 4 3V2Z"/></svg></button>
+          <button data-act="bili" aria-label="作者的哔哩哔哩" title="打开作者的哔哩哔哩主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 2 4 4m8-4-4 4M8 12v3m8-3v3"/><rect x="2" y="6" width="20" height="15" rx="4"/></svg></button>
+        </div></div>
+  <header><div id="tabs"></div><button data-act="new" title="新建文档 (Ctrl+N)"><i data-i="Plus"></i></button></header>
+  <div id="commands">
+    <button data-act="save" title="保存 (Ctrl+S)"><i data-i="Save"></i><span>保存</span></button>
+    <button data-act="saveAs" title="另存为 (Ctrl+Shift+S)"><i data-i="SaveAs"></i>另存为</button>
+    <button data-act="export" id="export"><i data-i="FileDown"></i>导出<i data-i="ChevronDown"></i></button>
+    <button data-act="settings"><i data-i="Settings"></i>设置</button>
+  </div>
+</div>
+<div id="workspace">
+<aside>
+  <button class="open" data-act="open"><i data-i="FolderOpen"></i>打开文档<kbd>Ctrl O</kbd></button>
+  <div class="switch"><button id="toc" data-act="toc"><i data-i="ListTree"></i>大纲</button><button id="history" data-act="history"><i data-i="History"></i>最近</button></div>
+  <nav></nav>
+  <div id="sideFoot"><button data-act="guide"><i data-i="BookOpen"></i>使用指南</button><button data-act="new" title="新建文档" aria-label="新建文档"><i data-i="FilePlus2"></i></button></div>
+</aside>
+<main>
+  <div id="tools">
+    <button data-act="side" title="切换侧栏 (Ctrl+Shift+B)"><i data-i="PanelLeft"></i></button><b></b>
+    <div class="switch"><button data-act="preview" id="preview"><i data-i="BookOpen"></i>预览</button><button data-act="source" id="source"><i data-i="SquarePen"></i>编辑</button><button data-act="split" id="split"><i data-i="Columns2"></i>分屏</button></div>
+    <div class="spacer"></div>
+    <button data-act="search" title="查找 (Ctrl+F)"><i data-i="Search"></i></button><b></b>
+    <button data-act="minus" title="缩小 (Ctrl+-)"><i data-i="Minus"></i></button><button data-act="reset" id="zoom" title="恢复默认字号 (Ctrl+0)">100%</button><button data-act="plus" title="放大 (Ctrl++)"><i data-i="Plus"></i></button><b></b>
+    <button data-act="wide" id="wide" title="切换正文宽度"><i data-i="MoveHorizontal"></i></button>
+    <button data-act="theme" id="theme" title="切换明暗主题"></button>
+    <button data-act="more" title="导出和更多操作"><i data-i="Ellipsis"></i></button>
+  </div>
+  <div id="panes"><div id="editor"></div><div id="divider" title="拖动调整分屏比例"></div><div id="page" tabindex="0"><article></article></div></div>
+  <div id="find" hidden><i data-i="Search"></i><input placeholder="在文档中查找" type="text"><small></small><button data-act="prev" title="上一个 (Shift+Enter)"><i data-i="ChevronUp"></i></button><button data-act="next" title="下一个 (Enter)"><i data-i="ChevronDown"></i></button><button data-act="end" title="关闭 (Esc)"><i data-i="X"></i></button></div>
+  <footer><span id="status"></span><span id="format"></span><span id="encoding"></span><span id="words"></span><div class="spacer"></div><span id="progress"></span><div id="track"><div></div></div></footer>
+  <button id="up" data-act="top" hidden title="回到顶部"><i data-i="ArrowUp"></i></button>
+</main></div>
+<div id="exportMenu" class="popup" hidden>
+  <button data-act="pdf"><i data-i="FileDown"></i>PDF 文档<kbd>.pdf</kbd></button>
+  <button data-act="docx"><i data-i="FileText"></i>Word 文档<kbd>.docx</kbd></button>
+  <button data-act="txt"><i data-i="FileType"></i>纯文本<kbd>.txt</kbd></button>
+</div>
+<div id="more" class="popup" hidden>
+  <button data-act="print"><i data-i="Printer"></i>打印<kbd>Ctrl P</kbd></button>
+  <button data-act="copyall"><i data-i="Copy"></i>复制全文源码</button>
+  <button data-act="reload" id="reload"><i data-i="RefreshCw"></i>刷新文档<kbd>F5</kbd></button>
+  <hr><button data-act="settings"><i data-i="Settings2"></i>阅读设置</button>
+  <button data-act="guide"><i data-i="BookOpen"></i>使用指南</button>
+</div>
+<dialog id="settings">
+  <div class="dialogTitle">设置<button data-act="dismiss" title="关闭"><i data-i="X"></i></button></div>
+  <div class="preferences">
+    <div id="sections">
+      <button data-section="general"><i data-i="SlidersHorizontal"></i>通用</button>
+      <button data-section="appearance"><i data-i="Palette"></i>外观</button>
+      <button data-section="support"><i data-i="Heart"></i>赞助</button>
+      <button data-section="about"><i data-i="Info"></i>关于</button>
+    </div>
+    <div class="options">
+      <section id="general">
+        <h3>通用</h3>
+        <label>打开文件时<select id="initial"><option value="preview">预览</option><option value="source">编辑</option><option value="split">分屏</option></select></label>
+        <label>记住阅读位置<input type="checkbox" id="remember"></label>
+        <label>分屏同步滚动<input type="checkbox" id="sync"></label>
+        <label>编辑器显示行号<input type="checkbox" id="numbers"></label>
+        <label>最近打开<button data-act="clear">清空记录</button></label>
+        <button data-act="defaults">恢复默认设置</button>
+      </section>
+      <section id="appearance" hidden>
+        <h3>外观</h3>
+        <div class="themes"><button data-act="light"><i data-i="Sun"></i>白天模式</button><button data-act="dark"><i data-i="Moon"></i>黑夜模式</button></div>
+        <label>正文字体<select id="font"><option value="sans">微软雅黑</option><option value="serif">宋体</option><option value="mono">等宽字体</option></select></label>
+        <label>行间距<select id="spacing"><option value="1.55">紧凑</option><option value="1.85">标准</option><option value="2.15">宽松</option></select></label>
+        <label>正文铺满窗口<input type="checkbox" id="stretch"></label>
+      </section>
+      <section id="support" hidden>
+        <h3>喜欢升阅的话，请作者喝杯奶茶吧</h3>
+        <p>感谢你的支持！</p>
+        <div class="qr"><img alt="支付宝收款码" src="alipay.jpg"></div>
+        <div class="payLabel"><b>支</b> 支付宝扫一扫</div>
+      </section>
+      <section id="about" hidden>
+        <div class="aboutTitle"><img src="openlift.png"><div><strong>OpenLift 升阅</strong><div class="release"><span>版本 1.0.2</span><div class="social">
+          <button data-act="douyin" aria-label="作者的抖音" title="打开作者的抖音主页"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a6 6 0 0 0 5 5v4a10 10 0 0 1-5-2v7a7 7 0 1 1-8-7v4a3.2 3.2 0 1 0 4 3V2Z"/></svg></button>
+          <button data-act="bili" aria-label="作者的哔哩哔哩" title="打开作者的哔哩哔哩主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 2 4 4m8-4-4 4M8 12v3m8-3v3"/><rect x="2" y="6" width="20" height="15" rx="4"/></svg></button>
+        </div></div></div></div>
+        <h4>版本更新</h4>
+        <p>v1.0.2　新增欢迎页和文件夹浏览，优化图标、字体与赞助页。</p>
+        <p>v1.0.1　新增 Markdown 编辑、右键格式菜单、分屏预览和 Word、TXT 导出。</p>
+        <p>v1.0.0　支持本地阅读、目录、查找和 PDF 导出。</p>
+        <button data-act="version"><i data-i="RefreshCw"></i>检查本地版本</button>
+        <p id="versionInfo">选择已下载的 OpenLift.exe，与当前版本比较。</p>
+      </section>
+    </div>
+  </div>
+</dialog>
+<dialog id="unsaved"><h3>保存更改？</h3><p></p><div><button value="cancel">取消</button><button value="discard">不保存</button><button class="primary" value="save">保存</button></div></dialog>
+<div id="formatMenu" class="popup" hidden></div>
+<div id="drop" hidden><i data-i="FolderOpen"></i>松开以打开文档</div>
+<div id="toast" hidden></div>
+<script src="app.js"></script>
+</body></html>

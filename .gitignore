@@ -1,0 +1,16 @@
+node_modules/
+build/
+阅笺/
+/OpenLift/
+*.zip
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.pem
+*.user
+*.log
+.vs/
+Thumbs.db
+Desktop.ini
