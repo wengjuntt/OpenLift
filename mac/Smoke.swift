@@ -18,7 +18,7 @@ extension Reader {
             precondition((try? UpdateInfo.verify(Data(#"{"payload":"YWJj","signature":"YWJj"}"#.utf8)))==nil)
             if let path=ProcessInfo.processInfo.environment["TEST_MANIFEST"] {
                 let info=try UpdateInfo.verify(Data(contentsOf:URL(fileURLWithPath:path)))
-                precondition(info.version==version)
+                precondition(info.version==openLiftVersion)
             }
             web.evaluateJavaScript("""
                 (() => {

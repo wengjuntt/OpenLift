@@ -3,7 +3,7 @@ import WebKit
 import CryptoKit
 import UniformTypeIdentifiers
 
-let version = "1.0.3"
+let openLiftVersion = "1.0.3"
 let fm = FileManager.default
 let markdownTypes = Set("md markdown mdown mkd mkdn mdx".split(separator: " ").map(String.init))
 let types = markdownTypes.union("txt text log json csv js ts py xml yml yaml css html cs ini toml sql rs cpp c go java sh ps1".split(separator: " ").map(String.init))
@@ -92,7 +92,7 @@ final class Reader: NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMess
               styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
         window.isReleasedWhenClosed=false
         window.minSize=NSSize(width:680,height:480)
-        window.title="OpenLift 升阅  v"+version
+        window.title="OpenLift 升阅  v"+openLiftVersion
         window.contentView=web;window.delegate=self;window.center()
         window.setFrameAutosaveName("Reader")
         window.makeKeyAndOrderFront(nil)
@@ -234,10 +234,10 @@ final class Reader: NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMess
             case "browse":try list(URL(fileURLWithPath:path))
             case "recent":read(URL(fileURLWithPath:path))
             case "reload":if let url=active{read(url,refresh:true)}
-            case "home":active=nil;window.title="OpenLift 升阅  v"+version
+            case "home":active=nil;window.title="OpenLift 升阅  v"+openLiftVersion
             case "active":
                 active=opened.contains(path) ? URL(fileURLWithPath:path):nil;last=m["stamp"] ?? ""
-                window.title="OpenLift 升阅  v"+version+"   —   "+(m["name"] ?? "")
+                window.title="OpenLift 升阅  v"+openLiftVersion+"   —   "+(m["name"] ?? "")
             case "theme":window.appearance=NSAppearance(named:m["mode"]=="dark" ? .darkAqua:.aqua)
             case "paste":send(["type":"paste","text":NSPasteboard.general.string(forType:.string) ?? ""])
             case "copy":

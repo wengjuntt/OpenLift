@@ -54,7 +54,7 @@ final class Updates {
         report("checking","正在检查更新…")
         fetch("latest/download/OpenLift-update.json",16384){data in
             let item=try UpdateInfo.verify(data)
-            if !item.newer(than:version){self.report("current","已是最新版本 v"+version);return}
+            if !item.newer(than:openLiftVersion){self.report("current","已是最新版本 v"+openLiftVersion);return}
             self.report("downloading","正在下载 v"+item.version+"…")
             self.fetch("download/v\(item.version)/OpenLift-\(item.version)-macOS-universal.zip",64*1024*1024){zip in
                 guard item.matches(zip) else{throw failure("下载校验失败，已停止更新")}

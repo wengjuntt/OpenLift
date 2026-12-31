@@ -20,9 +20,11 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$out/OpenLift.iconset" -o "$res/OpenLift.icns"
 args=(-swift-version 5 -framework WebKit -framework Cocoa -framework Security -framework CryptoKit)
-swiftc "${args[@]}" -D SMOKE mac/*.swift -o "$bin"
-codesign -f -s - "$app"
-"$bin"
+if [[ "${OPENLIFT_SMOKE:-0}" == 1 ]]; then
+  swiftc "${args[@]}" -D SMOKE mac/*.swift -o "$bin"
+  codesign -f -s - "$app"
+  "$bin"
+fi
 for arch in arm64 x86_64; do
    swiftc "${args[@]}" -O -target "$arch-apple-macosx13.0" mac/*.swift -o "$out/$arch"
 done

@@ -1,10 +1,10 @@
-# OpenLift 升阅 v1.0.2
+# OpenLift 升阅 v1.0.3
 
-Windows 10 / 11 x64 本地 Markdown 阅读与编辑工具。需 .NET Framework 4.8 及 Microsoft Edge WebView2 运行时。
+跨平台本地 Markdown 阅读与编辑工具。Windows 10 / 11 x64 需 .NET Framework 4.8 及 Microsoft Edge WebView2；macOS 13 及以上支持 Apple 芯片和 Intel。
 
 ## 启动与编辑
 
-从源码构建后，双击 `OpenLift\OpenLift.exe`。如果使用便携包，请先完整解压，保留同一目录中的 DLL、reader 和 licenses。程序不会自动修改默认打开方式。
+从 GitHub Releases 下载 Windows 单文件 EXE，或完整解压 ZIP 便携包并运行 `OpenLift.exe`。macOS 解压通用版 ZIP 后打开 `OpenLift.app`；该版本未进行 Apple Developer ID 签名或公证，请仅从项目官方 Releases 下载。程序不会自动修改默认打开方式。
 
 - **欢迎页**　左侧可新建、打开文件或逐层浏览本地文件夹。右侧显示最近打开的文档。点击编辑窗口左上角的软件名称可以回到欢迎页，原有标签和未保存的编辑会保留。
 - **新建**　按 Ctrl + N，默认打开分屏。按 Ctrl + O 可选择一个或多个本地文件，也可以拖进窗口。再次从资源管理器打开的文档会进入已有窗口。
@@ -19,7 +19,7 @@ Windows 10 / 11 x64 本地 Markdown 阅读与编辑工具。需 .NET Framework 4
 - 「通用」可设置初始视图、阅读位置记忆、分屏同步滚动、行号和最近记录。
 - 「外观」可切换白天或黑夜模式，Windows 正文默认使用微软雅黑，设置字体、行距和页面宽度。主窗口的月亮或太阳按钮也能直接切换模式。
 - 「赞助」展示圆角支付宝二维码。「关于」包含版本记录。点击版本号旁的抖音、哔哩哔哩小图标可以打开作者主页。
-- 使用「检查本地版本」选择已解压的新版本 OpenLift.exe，程序只读取文件信息进行比较。没有联网检查、下载或自动安装。升级时请先保存文档并退出，再运行新版完整目录中的程序。
+- 自 v1.0.3 起，「检查更新」通过 GitHub Releases 获取签名更新清单并校验下载包 SHA-256。下载完成后提示重启，并在重启前处理未保存的文档。旧版 v1.0.2 需手动下载一次新版。
 
 ## 文件与本机数据
 
@@ -37,3 +37,8 @@ Windows 10 / 11 x64 本地 Markdown 阅读与编辑工具。需 .NET Framework 4
 ```
 
 `src/Viewer.cs` 负责窗口、文件和系统对话框。`src/app.js` 管理标签、视图、设置和保存流程。`src/editor.js` 实现 CodeMirror 编辑器和右键菜单。`src/markdown.js` 解析和渲染 Markdown。`src/export.js` 生成 Word 和 TXT。测试使用独立程序和配置，结果在 `build/lift-test/result.json`。
+
+
+## macOS 构建
+
+在 macOS（Xcode 命令行工具、Node.js）执行 `npm ci --ignore-scripts --no-audit --no-fund` 与 `bash mac/build.sh`，生成 arm64 / x86_64 通用版 ZIP。需要运行可选启动测试时设置 `OPENLIFT_SMOKE=1`。
