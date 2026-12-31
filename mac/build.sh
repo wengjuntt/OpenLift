@@ -29,7 +29,7 @@ for arch in arm64 x86_64; do
    swiftc "${args[@]}" -O -target "$arch-apple-macosx13.0" mac/*.swift -o "$out/$arch"
 done
 lipo -create "$out/arm64" "$out/x86_64" -output "$bin"
-lipo -verify_arch arm64 x86_64 "$bin"
+lipo "$bin" -verify_arch arm64 x86_64
 codesign -f -s - "$app"
 codesign --verify --strict --deep --verbose=2 "$app"
 ditto -c -k --keepParent --norsrc "$app" "build/release/OpenLift-$version-macOS-universal.zip"
